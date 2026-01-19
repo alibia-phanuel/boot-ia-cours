@@ -16,7 +16,16 @@ import {
 } from "@/components/ai-elements/prompt-input";
 import { Response } from "@/components/ai-elements/response";
 import { Loader } from "@/components/ai-elements/loader";
+interface MessagePart {
+  type: string;
+  text?: string;
+}
 
+interface ChatMessage {
+  id: string;
+  role: "user" | "assistant";
+  parts: MessagePart[];
+}
 export default function ChatPage() {
   const [input, setInput] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false); // Pour afficher le loader dès l'envoi
@@ -96,9 +105,10 @@ export default function ChatPage() {
               )}
 
               {/* Affichage des messages */}
-              {messages.map((message) => (
+              {/* Affichage des messages */}
+              {messages.map((message: ChatMessage) => (
                 <div key={message.id}>
-                  {message.parts.map((part, i) => {
+                  {message.parts?.map((part: MessagePart, i: number) => {
                     if (part.type !== "text") return null;
 
                     return (
@@ -113,13 +123,13 @@ export default function ChatPage() {
                         >
                           <MessageContent
                             className={`
-                              max-w-[85%] rounded-2xl px-5 py-3 shadow-sm
-                              ${
-                                message.role === "user"
-                                  ? "bg-gradient-to-br from-blue-500 to-indigo-600 text-white"
-                                  : "bg-white border border-slate-200 text-slate-800"
-                              }
-                            `}
+                max-w-[85%] rounded-2xl px-5 py-3 shadow-sm
+                ${
+                  message.role === "user"
+                    ? "bg-gradient-to-br from-blue-500 to-indigo-600 text-white"
+                    : "bg-white border border-slate-200 text-slate-800"
+                }
+              `}
                           >
                             <Response className="prose prose-sm max-w-none">
                               {part.text}
@@ -131,7 +141,6 @@ export default function ChatPage() {
                   })}
                 </div>
               ))}
-
               {/* Loader : affiché quand on envoie + pendant toute la génération */}
               {(isSubmitting ||
                 status === "submitted" ||
